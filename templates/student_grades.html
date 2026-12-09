@@ -1,0 +1,31 @@
+{{define "title"}}Результаты студента{{end}}
+{{define "body"}}
+{{template "back_link" "/teacher/grades"}}
+<header class="page-heading mb-2">
+    <h1 class="text-break">{{.Student.FullName}}</h1>
+    <a class="btn btn-outline-danger" href="/teacher/grades/{{.Student.ID}}/remove">Удалить из курса</a>
+</header>
+<p class="text-body-secondary">{{.Student.GroupName}} · {{.Student.Username}}</p>
+<p>Тестов сдано: <strong>{{.Profile.Passed}} из {{.TotalTests}}</strong></p>
+<ul class="list-group">
+    {{range .ModuleRows}}
+    <li class="list-group-item px-3 py-3 d-flex flex-wrap align-items-start justify-content-between gap-2">
+        <div class="text-break">
+            <strong>{{.Title}}</strong>
+            <div class="small text-body-secondary">
+                Порог {{.PassPercent}}%
+                {{with .Result}} · Лучший результат {{.Best}}% · Попыток {{.Attempts}}
+                {{else}} · Попыток пока нет{{end}}
+            </div>
+            {{if .Result}}<a class="small" href="/teacher/grades/{{$.Student.ID}}/modules/{{.ID}}/attempts">История попыток</a>{{end}}
+        </div>
+        {{if and .Result .Result.Passed}}<span class="badge text-bg-success">Сдан</span>
+        {{else if .Result}}<span class="badge text-bg-warning">Не сдан</span>
+        {{else if .Available}}<span class="badge text-bg-primary">Доступен</span>
+        {{else}}<span class="badge text-bg-secondary">Закрыт</span>{{end}}
+    </li>
+    {{else}}
+    <li class="list-group-item">В курсе пока нет модулей.</li>
+    {{end}}
+</ul>
+{{end}}

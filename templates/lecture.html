@@ -1,0 +1,48 @@
+{{define "title"}}{{.Module.Title}}{{end}}
+{{define "body"}}
+<div data-access-url="/modules/{{.Module.ID}}/lecture-access" hidden></div>
+<div class="learning-page">
+    {{template "back_link" "/modules"}}
+    <h1 class="text-break">{{.Module.Title}}</h1>
+    <article class="card learning-card mb-3" aria-labelledby="lecture-heading">
+        <h2 class="h5" id="lecture-heading">Лекция</h2>
+        {{with .Module.Lecture}}<div class="lecture-text">{{.}}</div>{{end}}
+        {{if .Module.Filename}}
+            <div class="d-flex align-items-center flex-wrap gap-2{{if .Module.Lecture}} mt-3{{end}}">
+                {{if eq .Module.MIME "application/pdf"}}
+                    <a class="btn btn-outline-primary" href="/modules/{{.Module.ID}}/preview">Открыть PDF</a>
+                {{else}}
+                    <a class="btn btn-outline-primary" href="/modules/{{.Module.ID}}/file">Скачать Word</a>
+                {{end}}
+                <span class="small text-body-secondary text-break">{{.Module.Filename}}</span>
+            </div>
+        {{end}}
+    </article>
+    <section class="card learning-card" aria-labelledby="test-heading">
+        <h2 class="h5" id="test-heading">Тест</h2>
+        {{if .Module.QuestionCount}}
+            <dl class="quiz-summary">
+                <div><dt>Проходной балл</dt><dd>{{.Module.PassPercent}}%</dd></div>
+                {{with .Progress}}
+                    <div><dt>Лучший результат</dt><dd>{{.Best}}%</dd></div>
+                    <div><dt>Попыток</dt><dd>{{.Attempts}}</dd></div>
+                {{else}}
+                    <div><dt>Попыток</dt><dd>0</dd></div>
+                {{end}}
+            </dl>
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                {{if and .Progress .Progress.Perfect}}
+                    <span class="badge text-bg-success">100% · Тест завершён</span>
+                {{else if .Module.Closed}}
+                    <span class="text-body-secondary">Тест временно закрыт преподавателем.</span>
+                {{else}}
+                    <a class="btn btn-primary" href="/modules/{{.Module.ID}}/quiz">Начать тест</a>
+                {{end}}
+                <a class="btn btn-outline-secondary" href="/modules/{{.Module.ID}}/attempts">История попыток</a>
+            </div>
+        {{else}}
+            <p class="text-body-secondary mb-0">Преподаватель ещё не добавил вопросы к этому модулю.</p>
+        {{end}}
+    </section>
+</div>
+{{end}}

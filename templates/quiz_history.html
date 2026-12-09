@@ -1,0 +1,46 @@
+{{define "title"}}История попыток{{end}}
+{{define "body"}}
+{{if .Student}}
+    {{template "back_link" (printf "/teacher/grades/%d" .Student.ID)}}
+{{else if .CanReadLecture}}
+    {{template "back_link" (printf "/modules/%d" .Module.ID)}}
+{{else}}
+    {{template "back_link" "/modules"}}
+{{end}}
+<h1>История попыток</h1>
+<p class="text-body-secondary text-break">{{if .Student}}{{.Student.FullName}} · {{end}}{{.Module.Title}}</p>
+{{if .LegacyAttempts}}
+    <p class="alert alert-secondary">Попыток до обновления: {{.LegacyAttempts}}. Для них сохранён общий итог по модулю.</p>
+{{end}}
+{{if .Attempts}}
+<div class="table-responsive bg-white border">
+    <table class="table table-striped align-middle mb-0">
+        <caption class="px-3">Время указано по настройкам компьютера. Сначала показаны новые попытки.</caption>
+        <thead>
+            <tr>
+                <th scope="col">Попытка</th>
+                <th scope="col">Дата и время</th>
+                <th scope="col">Результат</th>
+                <th scope="col">Порог</th>
+                <th scope="col">Итог</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Attempts}}
+            <tr>
+                <th scope="row">№{{.Number}}</th>
+                <td><time datetime="{{.Timestamp}}">{{.LocalDate}}</time></td>
+                <td>{{.Score}}%</td>
+                <td>{{.Threshold}}%</td>
+                <td>{{if .Passed}}<span class="badge text-bg-success">Сдан</span>
+                    {{else}}<span class="badge text-bg-warning">Не сдан</span>{{end}}</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+</div>
+{{else if not .LegacyAttempts}}
+    {{if .Student}}<p>У студента пока нет попыток по этому тесту.</p>
+    {{else}}<p>Ты ещё не отправлял ответы на этот тест.</p>{{end}}
+{{end}}
+{{end}}

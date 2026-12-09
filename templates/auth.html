@@ -1,0 +1,41 @@
+{{define "title"}}{{if .Registering}}Регистрация{{else}}Вход{{end}}{{end}}
+{{define "body"}}
+<section class="auth-panel" aria-label="{{if .Registering}}Регистрация{{else}}Вход{{end}}">
+    <h1 class="auth-brand">LMS</h1>
+    <nav class="auth-tabs" aria-label="Вход и регистрация">
+        <a href="/login" {{if not .Registering}}aria-current="page"{{end}}>Вход</a>
+        <a href="/register" {{if .Registering}}aria-current="page"{{end}}>Регистрация</a>
+    </nav>
+    <form method="post">
+        {{template "csrf" .}}
+        <div class="mb-3">
+            <label for="username" class="form-label">Логин</label>
+            <input id="username" name="username" class="form-control" autocomplete="username"
+                   value="{{.Form.Get "username"}}" minlength="3" maxlength="40" required>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">Пароль</label>
+            <div class="password-field">
+                <input id="password" name="password" class="form-control" type="password" maxlength="128"
+                       autocomplete="{{if .Registering}}new-password{{else}}current-password{{end}}"
+                       {{if .Registering}}minlength="8" aria-describedby="password-help"{{end}} required>
+                {{template "password_toggle" "password"}}
+            </div>
+            {{if .Registering}}<div id="password-help" class="form-text">От 8 до 128 символов.</div>{{end}}
+        </div>
+        <button class="btn btn-primary w-100" type="submit">
+            {{if .Registering}}Создать аккаунт и войти{{else}}Войти{{end}}
+        </button>
+    </form>
+    {{if and .DemoLogin (not .Registering)}}
+    <section class="demo-login" aria-label="Быстрый вход для проверки">
+        <p class="small text-body-secondary mb-2">Демонстрационный вход</p>
+        <form method="post" action="/login/demo" class="demo-login-actions">
+            {{template "csrf" .}}
+            <button class="btn btn-outline-primary btn-sm" type="submit" name="role" value="teacher">Как преподаватель</button>
+            <button class="btn btn-outline-primary btn-sm" type="submit" name="role" value="student">Как студент</button>
+        </form>
+    </section>
+    {{end}}
+</section>
+{{end}}

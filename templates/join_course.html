@@ -1,0 +1,30 @@
+{{define "title"}}Вступление в курс{{end}}
+{{define "body"}}
+<h1 class="mb-4">Вступление в курс</h1>
+<section class="card card-body p-4">
+    {{if .CourseConfigured}}
+    <p>Введи ФИО, группу и пароль курса, который выдал преподаватель. Пароль нужен один раз.</p>
+    <form method="post">
+        {{template "csrf" .}}
+        <div class="mb-3">
+            <label class="form-label" for="full_name">ФИО</label>
+            <input class="form-control" id="full_name" name="full_name" value="{{.Form.Get "full_name"}}" autocomplete="name" maxlength="120" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="group_name">Группа</label>
+            <input class="form-control" id="group_name" name="group_name" value="{{.Form.Get "group_name"}}" maxlength="40" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="course_password">Пароль курса</label>
+            <div class="password-field">
+                <input class="form-control" type="password" id="course_password" name="course_password" autocomplete="off" maxlength="128" required>
+                {{template "password_toggle" "course_password"}}
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit">Вступить в курс</button>
+    </form>
+    {{else}}
+    <p class="mb-0">Преподаватель ещё не настроил пароль курса. Обратись к нему, чтобы получить доступ.</p>
+    {{end}}
+</section>
+{{end}}

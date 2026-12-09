@@ -1,0 +1,135 @@
+{{define "title"}}{{.Module.Title}}{{end}}
+{{define "body"}}
+{{if .QuestionEdit}}
+    {{template "back_link" (printf "/teacher/modules/%d" .Module.ID)}}
+{{else}}
+{{template "back_link" "/teacher"}}
+<header class="page-heading teacher-overview module-overview">
+    <div class="module-details">
+        <h1 class="text-break">{{.Module.Title}}</h1>
+        <p class="overview-count">Проходной балл <strong>{{.Module.PassPercent}}%</strong></p>
+    </div>
+    <div class="module-actions">
+    {{if .Module.Draft}}<span class="badge text-bg-secondary">Черновик</span>
+    {{else}}<span class="badge text-bg-success">Опубликован</span>{{end}}
+    <a class="btn {{if .Module.Draft}}btn-outline-primary{{else}}btn-primary{{end}}" href="/teacher/modules/{{.Module.ID}}/edit">Редактировать модуль</a>
+    {{if .Module.Draft}}
+    <form method="post" action="/teacher/modules/{{.Module.ID}}/publish">
+        {{template "csrf" .}}
+        <button class="btn btn-primary" type="submit">Опубликовать</button>
+    </form>
+    {{end}}
+    </div>
+</header>
+<nav class="module-filters module-sections" aria-label="Разделы модуля">
+    <a href="#questions">Добавить вопрос</a>
+    <a href="#question-bank">Банк вопросов</a>
+    <a href="#module-settings">Настройки</a>
+</nav>
+<div class="module-settings" id="module-settings">
+<section class="card card-body shadow-sm p-4">
+    <h2 class="h4">Доступ для студентов</h2>
+    <p class="small text-body-secondary">Студенты, уже сдавшие модуль, сохраняют доступ к лекции и её файлу.</p>
+    {{if .Module.Draft}}<p class="text-body-secondary">Настройки вступят в силу после публикации.</p>
+    {{else}}<p class="text-body-secondary">Для доступа к открытому модулю студенту сначала нужно сдать предыдущий.</p>{{end}}
+    <p>{{if .Module.Closed}}<span class="badge text-bg-secondary">Временно закрыт</span>
+    {{else}}<span class="badge text-bg-success">{{if .Module.Draft}}Будет открыт после публикации{{else}}Открыт{{end}}</span>{{end}}</p>
+    <form method="post" action="/teacher/modules/{{.Module.ID}}/access">
+        {{template "csrf" .}}
+        {{if .Module.Closed}}<button class="btn btn-primary" type="submit" name="closed" value="0">Открыть модуль</button>
+        {{else}}<button class="btn btn-outline-danger" type="submit" name="closed" value="1">Закрыть модуль</button>{{end}}
+    </form>
+</section>
+<section class="card card-body shadow-sm p-4">
+    <h2 class="h4">Вариант теста</h2>
+    <p class="mb-2">Вопросов в банке: <strong>{{.Module.QuestionCount}}</strong></p>
+    <form method="post" action="/teacher/modules/{{.Module.ID}}/quiz-settings">
+        {{template "csrf" .}}
+        <label class="form-label" for="question_limit">Вопросов на одну попытку</label>
+        <input class="form-control" id="question_limit" name="question_limit" type="number" min="1"
+               {{if .Module.QuestionCount}}max="{{.Module.QuestionCount}}"{{end}}
+               value="{{if .Module.VariantSize}}{{.Module.VariantSize}}{{end}}"
+               placeholder="Все вопросы" aria-describedby="variant-help">
+        <div class="form-text mb-3" id="variant-help">Оставьте поле пустым, чтобы брать все вопросы. В каждой новой попытке приложение случайно выбирает вопросы и перемешивает их. Изменения относятся к новым попыткам.</div>
+        <button type="submit" class="btn btn-outline-primary">Сохранить размер варианта</button>
+    </form>
+</section>
+<section class="card card-body shadow-sm p-4">
+    <h2 class="h4">Файл лекции</h2>
+    {{with .Module.Filename}}<p class="text-break">Текущий файл <strong>{{.}}</strong></p>{{end}}
+    <form method="post" enctype="multipart/form-data" action="/teacher/modules/{{.Module.ID}}/file">
+        {{template "csrf" .}}
+        <div class="mb-3">
+            <label for="lecture_file" class="form-label">Выбрать файл</label>
+            <input id="lecture_file" name="lecture_file" class="form-control" type="file"
+                   accept=".pdf,.docx" aria-describedby="file-help" required>
+            <div id="file-help" class="form-text">PDF или Word (.docx), до 10 МБ.</div>
+        </div>
+        <button class="btn btn-outline-primary" type="submit">
+            {{if .Module.Filename}}Заменить файл{{else}}Загрузить файл{{end}}
+        </button>
+    </form>
+</section>
+</div>
+{{end}}
+<section class="card card-body shadow-sm p-4 mb-4" id="questions">
+    <h2 class="h4">{{if .QuestionEdit}}Редактировать вопрос{{else}}Добавить вопрос{{end}}</h2>
+    <form method="post">
+        {{template "csrf" .}}
+        <div class="mb-3">
+            <label for="question" class="form-label">Текст вопроса</label>
+            <textarea id="question" name="question" class="form-control" rows="2"
+                      maxlength="500" required>{{.QuestionText}}</textarea>
+        </div>
+        <div data-question-editor data-limit="{{optionLimit}}" class="mb-3">
+            <p class="mb-1 fw-semibold">Варианты ответа</p>
+            <p class="form-text mb-3">Добавьте от 2 до {{optionLimit}} разных вариантов. Поставьте галочку у каждого правильного ответа. Если галочек несколько, студент должен выбрать все правильные варианты.</p>
+            <div data-options class="d-grid gap-3">
+                {{range $i, $option := .QuestionOptions}}
+                    <div class="border rounded p-3" data-option-row role="group" aria-label="Вариант {{inc $i}}">
+                        <label class="form-label" for="answer_{{inc $i}}" data-option-label>Вариант {{inc $i}}</label>
+                        <input id="answer_{{inc $i}}" name="option" class="form-control" maxlength="250" required value="{{$option.Text}}">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-2">
+                            <label class="form-check">
+                                <input type="checkbox" name="correct" value="{{inc $i}}" class="form-check-input" {{if $option.Correct}}checked{{end}}>
+                                <span class="form-check-label">Правильный ответ</span>
+                            </label>
+                            <button class="btn btn-outline-secondary btn-sm" type="button" data-remove-option>Удалить вариант</button>
+                        </div>
+                    </div>
+                {{end}}
+            </div>
+            <button class="btn btn-outline-primary mt-3" type="button" data-add-option>Добавить ещё вариант</button>
+        </div>
+        <script src="/static/question_editor.js" defer></script>
+        <button class="btn btn-primary" type="submit">{{if .QuestionEdit}}Сохранить вопрос{{else}}Добавить вопрос{{end}}</button>
+    </form>
+</section>
+{{if not .QuestionEdit}}
+<section id="question-bank">
+    <h2 class="h4">Банк вопросов</h2>
+    <ol class="list-group list-group-numbered">
+        {{range .Questions}}
+            <li class="list-group-item d-flex gap-2">
+                <div class="text-break">
+                    <strong>{{.Text}}</strong>
+                    <a class="small ms-2" href="/teacher/modules/{{$.Module.ID}}/questions/{{.ID}}/edit">Редактировать</a>
+                    <ul class="mb-0">
+                        {{range .Options}}
+                            <li>{{.Text}}
+                                {{if .Correct}}<span class="badge text-bg-success">Правильный ответ</span>{{end}}
+                            </li>
+                        {{end}}
+                    </ul>
+                </div>
+            </li>
+        {{else}}
+            <li class="list-group-item">Вопросов пока нет.</li>
+        {{end}}
+    </ol>
+</section>
+<div class="mt-4">
+    <a class="btn btn-outline-danger" href="/teacher/modules/{{.Module.ID}}/delete">Удалить модуль</a>
+</div>
+{{end}}
+{{end}}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru" data-bs-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{template "title" .}} · LMS</title>
+    <script src="/static/theme.js"></script>
+    <link rel="stylesheet" href="/static/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="{{if .User}}workspace{{else}}guest{{end}}">
+    <a class="visually-hidden-focusable skip-link" href="#main">К содержимому</a>
+    {{if .User}}
+    <header class="app-header">
+        <div class="header-inner">
+            <span class="app-brand">LMS</span>
+            {{if eq .User.Role "teacher"}}
+                <nav class="top-nav" aria-label="Разделы">
+                    <a href="/teacher" data-route="/teacher">{{template "icon_grid"}} Модули</a>
+                    <a href="/teacher/grades" data-route="/teacher/grades"><span class="nav-glyph" aria-hidden="true">▥</span> Успеваемость</a>
+                    <a href="/teacher/course" data-route="/teacher/course"><span class="nav-glyph" aria-hidden="true">◇</span> Доступ к курсу</a>
+                </nav>
+            {{else if not .Joining}}
+                <nav class="top-nav student-nav" aria-label="Разделы">
+                    <a href="/modules" data-route="/modules">
+                        {{template "icon_grid"}}
+                        Главная
+                    </a>
+                    <a href="/profile" data-route="/profile">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="12" cy="8" r="3.5"/>
+                            <path d="M5 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/>
+                        </svg>
+                        Профиль
+                    </a>
+                </nav>
+            {{end}}
+                {{if or (eq .User.Role "teacher") .Joining}}
+                    <div class="account">{{template "logout_form" .}}</div>
+                {{end}}
+        </div>
+    </header>
+    {{end}}
+    <main class="app-main" id="main">
+        <div class="content-width">
+            {{range .Flashes}}
+                <div class="alert alert-{{.Kind}}" role="alert">{{.Text}}</div>
+            {{end}}
+            {{template "body" .}}
+        </div>
+    </main>
+    <footer class="app-footer">
+        <div class="footer-inner">
+            <fieldset class="theme-picker">
+                <legend>Тема</legend>
+                <div class="theme-options">
+                    <label><input type="radio" name="theme" value="light"><span>Светлая</span></label>
+                    <label><input type="radio" name="theme" value="dark"><span>Тёмная</span></label>
+                </div>
+            </fieldset>
+        </div>
+    </footer>
+</body>
+</html>
+{{define "csrf"}}<input type="hidden" name="csrf_token" value="{{.CSRF}}">{{end}}
+{{define "password_toggle"}}
+<button type="button" class="password-toggle" aria-controls="{{.}}" aria-label="Показать пароль" title="Показать пароль" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/>
+        <circle cx="12" cy="12" r="2.5"/>
+        <path class="password-slash" d="m4 4 16 16"/>
+    </svg>
+</button>
+{{end}}
+
+{{define "back_link"}}
+<a class="back-link" href="{{.}}"><span aria-hidden="true">←</span> Назад</a>
+{{end}}
+
+{{define "logout_form"}}
+<form method="post" action="/logout">
+    {{template "csrf" .}}
+    <button class="btn btn-sm btn-outline-secondary" type="submit">Выйти</button>
+</form>
+{{end}}
+
+{{define "icon_grid"}}<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>{{end}}

@@ -1,0 +1,13 @@
+{{define "title"}}Удаление студента из курса{{end}}
+{{define "body"}}
+<h1 class="mb-3">Удалить студента из курса?</h1>
+<section class="card card-body p-4">
+    <p class="text-break"><strong>{{.Student.FullName}}</strong> · {{.Student.GroupName}} · {{.Student.Username}}</p>
+    <p>Студент потеряет доступ к модулям и исчезнет из ведомости. Аккаунт и результаты сохранятся. Чтобы вернуться, студенту нужно снова вступить по действующему паролю курса.</p>
+    <form method="post" class="d-flex flex-wrap gap-2">
+        {{template "csrf" .}}
+        <a class="btn btn-outline-secondary" href="/teacher/grades/{{.Student.ID}}">Отмена</a>
+        <button class="btn btn-danger" name="confirm" value="remove" type="submit">Удалить из курса</button>
+    </form>
+</section>
+{{end}}

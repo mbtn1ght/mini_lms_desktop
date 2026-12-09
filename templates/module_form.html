@@ -1,0 +1,36 @@
+{{define "title"}}{{if .Module}}Редактирование модуля{{else}}Новый модуль{{end}}{{end}}
+{{define "body"}}
+{{if .Module}}
+    {{template "back_link" (printf "/teacher/modules/%d" .Module.ID)}}
+{{else}}
+    {{template "back_link" "/teacher"}}
+{{end}}
+<h1 class="mb-4">{{template "title" .}}</h1>
+<form class="card card-body shadow-sm p-4" method="post" enctype="multipart/form-data">
+    {{template "csrf" .}}
+    <div class="mb-3">
+        <label for="title" class="form-label">Название</label>
+        <input id="title" name="title" class="form-control" maxlength="120" required
+               value="{{.Form.Get "title"}}">
+    </div>
+    <div class="mb-3">
+        <label for="lecture" class="form-label">Текст лекции</label>
+        <textarea id="lecture" name="lecture" class="form-control" rows="8"
+                  aria-describedby="lecture-help">{{.Form.Get "lecture"}}</textarea>
+        <div id="lecture-help" class="form-text">Можно ввести текст, прикрепить файл или сделать и то и другое.</div>
+    </div>
+    <div class="mb-3">
+        <label for="lecture_file" class="form-label">Файл лекции</label>
+        {{if and .Module .Module.Filename}}<div class="form-text mb-2">Текущий файл: {{.Module.Filename}}</div>{{end}}
+        <input id="lecture_file" name="lecture_file" class="form-control" type="file"
+               accept=".pdf,.docx" aria-describedby="file-help">
+        <div id="file-help" class="form-text">PDF или Word (.docx), до 10 МБ.</div>
+    </div>
+    <div class="mb-3">
+        <label for="pass_percent" class="form-label">Проходной балл, %</label>
+        <input id="pass_percent" name="pass_percent" class="form-control" type="number"
+               min="1" max="100" step="1" value="{{or (.Form.Get "pass_percent") "70"}}" required>
+    </div>
+    <button class="btn btn-primary align-self-start" type="submit">{{if .Module}}Сохранить изменения{{else}}Сохранить черновик{{end}}</button>
+</form>
+{{end}}

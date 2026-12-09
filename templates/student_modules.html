@@ -1,0 +1,63 @@
+{{define "title"}}Главная{{end}}
+{{define "body"}}
+<div class="student-overview">
+<header class="page-heading student-heading">
+    <h1>Мой курс</h1>
+        {{if .ModuleRows}}
+        <div class="course-meter">
+            <p id="module-progress-label">Пройдено <strong>{{.Profile.Passed}} из {{len .ModuleRows}}</strong></p>
+            <progress class="course-progress" value="{{.Profile.Passed}}" max="{{len .ModuleRows}}" aria-labelledby="module-progress-label"></progress>
+        </div>
+        {{end}}
+</header>
+{{if .StartedModules}}
+<section class="resume-section" aria-labelledby="resume-heading">
+    <h2 id="resume-heading">Начатые тесты</h2>
+    <ul class="resume-list">
+        {{range .StartedModules}}
+        <li class="resume-row">
+            <strong class="text-break">{{.Title}}</strong>
+            <a class="btn btn-primary" href="/modules/{{.ID}}/quiz" aria-label="Продолжить тест по модулю «{{.Title}}»">Продолжить тест</a>
+        </li>
+        {{end}}
+    </ul>
+</section>
+{{end}}
+</div>
+<section class="student-modules" aria-labelledby="module-list-heading">
+    <h2 id="module-list-heading">Модули</h2>
+    {{if .ModuleRows}}
+    <nav class="module-filters mb-3" aria-label="Фильтр модулей">
+        <a href="/modules" {{if eq .ModuleFilter "all"}}aria-current="page"{{end}}>Все</a>
+        <a href="/modules?status=passed" {{if eq .ModuleFilter "passed"}}aria-current="page"{{end}}>Пройденные</a>
+        <a href="/modules?status=available" {{if eq .ModuleFilter "available"}}aria-current="page"{{end}}>Доступные</a>
+    </nav>
+    {{end}}
+    {{if .FilteredModules}}
+    <ol class="module-cards" role="list">
+        {{range .FilteredModules}}
+        <li class="card module-card" data-status="{{.Status}}">
+            {{if eq .Status "locked"}}
+                <div class="module-card-content">
+                    <h3>{{.Title}}</h3>
+                    <span class="module-status is-muted">Закрыт</span>
+                    <p>{{if .Closed}}Доступ закрыл преподаватель.{{else}}Сначала сдайте модуль «{{.PrerequisiteTitle}}».{{end}}</p>
+                </div>
+            {{else}}
+                <a class="module-card-content module-link" href="/modules/{{.ID}}">
+                    <div class="module-card-heading">
+                        <h3>{{.Title}}</h3>
+                        <span class="module-arrow" aria-hidden="true">→</span>
+                    </div>
+                    {{if eq .Status "passed"}}<span class="module-complete"><span aria-hidden="true">✓</span> Пройден</span>{{else}}<span class="module-status">Доступен</span>{{end}}
+                </a>
+            {{end}}
+        </li>
+        {{end}}
+    </ol>
+    {{else}}
+        <p class="empty-state">{{if .ModuleRows}}Нет модулей с таким статусом.{{else}}Преподаватель ещё не опубликовал модули.{{end}}</p>
+    {{end}}
+</section>
+{{end}}
+

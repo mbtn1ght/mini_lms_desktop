@@ -1,0 +1,30 @@
+{{define "title"}}Успеваемость{{end}}
+{{define "body"}}
+<h1 class="mb-4">Успеваемость</h1>
+{{if .Grades}}
+<div class="table-responsive grades-table bg-white border">
+    <table class="table align-middle mb-0">
+        <thead><tr>
+            <th scope="col">Студент</th>
+            <th scope="col">Тестов сдано</th>
+            <th scope="col">Тестов с попытками</th>
+            <th scope="col">Всего попыток</th>
+        </tr></thead>
+        <tbody>
+        {{range .Grades}}
+            <tr>
+                <th scope="row"><a href="/teacher/grades/{{.ID}}">{{.FullName}}</a>
+                    <div class="small text-body-secondary fw-normal">{{.GroupName}} · {{.Username}}</div>
+                </th>
+                <td>{{.Passed}} из {{$.TotalTests}}</td>
+                <td>{{.Attempted}}</td>
+                <td>{{.Attempts}}</td>
+            </tr>
+        {{end}}
+        </tbody>
+    </table>
+</div>
+{{else}}
+<p class="empty-state">Пока никто не вступил в курс.</p>
+{{end}}
+{{end}}

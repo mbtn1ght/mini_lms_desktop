@@ -1,0 +1,29 @@
+{{define "title"}}Модули преподавателя{{end}}
+{{define "body"}}
+<header class="page-heading teacher-overview">
+    <div>
+        <h1>Модули курса</h1>
+        <p class="overview-count">Всего модулей: <strong>{{len .Modules}}</strong></p>
+    </div>
+    <a class="btn btn-primary" href="/teacher/modules/new"><span aria-hidden="true">+</span> Создать модуль</a>
+</header>
+{{if .Modules}}
+<ol class="module-list teacher-module-list">
+    {{range .Modules}}
+        <li class="module-row">
+            <div class="module-details">
+                <h2><a href="/teacher/modules/{{.ID}}">{{.Title}} <span aria-hidden="true">→</span></a></h2>
+                <p>Вопросов: {{.QuestionCount}} · Проходной балл {{.PassPercent}}%</p>
+            </div>
+            <div class="module-actions">
+                {{if .Draft}}<span class="module-status is-muted">Черновик</span>
+                {{else if .Closed}}<span class="module-status is-muted">Временно закрыт</span>
+                {{else}}<span class="module-status">Опубликован</span>{{end}}
+            </div>
+        </li>
+    {{end}}
+</ol>
+{{else}}
+    <p class="empty-state">Модулей пока нет.</p>
+{{end}}
+{{end}}

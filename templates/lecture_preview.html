@@ -1,0 +1,10 @@
+{{define "title"}}PDF · {{.Module.Title}}{{end}}
+{{define "body"}}
+<div data-access-url="/modules/{{.Module.ID}}/lecture-access" hidden></div>
+{{template "back_link" (printf "/modules/%d" .Module.ID)}}
+<div class="page-heading">
+    <h1 class="text-break">{{.Module.Title}}</h1>
+    <a class="btn btn-outline-secondary" href="/modules/{{.Module.ID}}/file" download>Скачать PDF</a>
+</div>
+<iframe class="pdf-preview" title="{{.Module.Filename}}" src="/modules/{{.Module.ID}}/file"></iframe>
+{{end}}

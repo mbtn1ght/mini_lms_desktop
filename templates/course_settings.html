@@ -1,0 +1,23 @@
+{{define "title"}}Доступ к курсу{{end}}
+{{define "body"}}
+<h1 class="mb-4">Доступ к курсу</h1>
+<section class="card card-body p-4">
+    <h2 class="h5">Общий пароль курса</h2>
+    <p>Передайте пароль группе. Студенты войдут в свои аккаунты, укажут ФИО и группу, а затем введут пароль. После этого курс откроется автоматически.</p>
+    <p class="text-body-secondary">{{if .CourseConfigured}}Пароль установлен. Можно задать новый. Уже зачисленные студенты сохранят доступ.
+        {{else}}Пароль пока не задан. После сохранения студенты смогут вступить в курс.{{end}}</p>
+    <form method="post">
+        {{template "csrf" .}}
+        <div class="mb-3">
+            <label class="form-label" for="course_password">{{if .CourseConfigured}}Новый пароль{{else}}Пароль курса{{end}}</label>
+            <div class="password-field">
+                <input class="form-control" type="password" id="course_password" name="course_password" autocomplete="new-password"
+                       minlength="6" maxlength="128" aria-describedby="course-password-help" required>
+                {{template "password_toggle" "course_password"}}
+            </div>
+            <div class="form-text" id="course-password-help">От 6 до 128 символов. Используйте отдельный пароль для курса.</div>
+        </div>
+        <button type="submit" class="btn btn-primary">Сохранить пароль курса</button>
+    </form>
+</section>
+{{end}}

@@ -1,0 +1,12 @@
+{{define "title"}}Подтверждение удаления{{end}}
+{{define "body"}}
+<h1>Удалить модуль?</h1>
+<section class="card card-body p-4">
+    <p class="text-break"><strong>«{{.Module.Title}}»</strong> будет удалён вместе с лекцией, файлом, вопросами, оценками и историей попыток по этому модулю. Восстановить эти данные в приложении нельзя.</p>
+    <form method="post" class="d-flex flex-wrap gap-2">
+        {{template "csrf" .}}
+        <a class="btn btn-outline-secondary" href="/teacher/modules/{{.Module.ID}}">Отмена</a>
+        <button class="btn btn-danger" name="confirm" value="delete" type="submit">Да, удалить модуль</button>
+    </form>
+</section>
+{{end}}

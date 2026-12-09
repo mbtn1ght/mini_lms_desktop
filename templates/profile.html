@@ -1,0 +1,51 @@
+{{define "title"}}Профиль{{end}}
+{{define "body"}}
+<h1>Профиль</h1>
+<section class="card profile-panel my-3" aria-labelledby="account-heading">
+    <h2 class="h5" id="account-heading">Аккаунт</h2>
+    <div class="profile-identity">
+        <span class="profile-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/></svg>
+        </span>
+        <div>
+            <p class="fw-semibold text-break mb-1">{{.FullName}}</p>
+            <p class="text-body-secondary text-break mb-0">Группа {{.GroupName}}</p>
+        </div>
+    </div>
+    {{template "logout_form" .}}
+</section>
+<section class="card profile-panel my-3" aria-labelledby="palette-heading">
+    <h2 class="h5" id="palette-heading">Цветовая гамма</h2>
+    <div class="palette-options" role="group" aria-labelledby="palette-heading">
+        <button type="button" data-palette-option="classic" aria-pressed="false"><span class="palette-swatch" aria-hidden="true"></span>Классическая</button>
+        <button type="button" data-palette-option="ocean" aria-pressed="false"><span class="palette-swatch" aria-hidden="true"></span>Океан</button>
+        <button type="button" data-palette-option="forest" aria-pressed="false"><span class="palette-swatch" aria-hidden="true"></span>Лес</button>
+        <button type="button" data-palette-option="berry" aria-pressed="false"><span class="palette-swatch" aria-hidden="true"></span>Ягодная</button>
+    </div>
+</section>
+<section class="card profile-panel my-3" aria-labelledby="course-progress-heading">
+    <div class="d-flex justify-content-between align-items-baseline gap-2">
+        <h2 class="h5" id="course-progress-heading">Прогресс курса</h2>
+        <strong class="profile-percent">{{.Profile.Percent}}%</strong>
+    </div>
+    <progress class="course-progress my-2" value="{{.Profile.Passed}}" max="{{if .ModuleRows}}{{len .ModuleRows}}{{else}}1{{end}}" aria-label="Пройдено модулей"></progress>
+    <p class="text-body-secondary mb-0">Пройдено {{.Profile.Passed}} из {{len .ModuleRows}}</p>
+</section>
+<section aria-labelledby="passed-modules-heading">
+    <h2 class="h5 mb-3" id="passed-modules-heading">Пройденные модули</h2>
+    {{if .FilteredModules}}
+        <ul class="module-list" role="list">
+            {{range .FilteredModules}}
+            <li class="module-row">
+                <div class="module-details">
+                    <h3 class="h6 mb-1">{{.Title}}</h3>
+                    <p>Лучший результат {{.Result.Best}}% · Попыток {{.Result.Attempts}}</p>
+                </div>
+            </li>
+            {{end}}
+        </ul>
+    {{else}}
+        <p class="empty-state">У вас пока нет пройденных модулей.</p>
+    {{end}}
+</section>
+{{end}}

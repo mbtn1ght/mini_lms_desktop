@@ -1,0 +1,62 @@
+{{define "title"}}Тест · {{.Module.Title}}{{end}}
+{{define "body"}}
+<div data-access-url="/modules/{{.Module.ID}}/access" hidden></div>
+<div class="learning-page">
+{{template "back_link" (printf "/modules/%d" .Module.ID)}}
+<h1 class="text-break">Тест по модулю «{{.Module.Title}}»</h1>
+<div class="d-flex gap-3 align-items-center flex-wrap mb-2">
+    <strong>Попытка №{{.AttemptNumber}}</strong>
+    <span class="badge text-bg-secondary">Вопросов: {{len .Questions}}</span>
+</div>
+<p class="mb-4">Проходной балл {{.Module.PassPercent}}%. В вопросах с несколькими ответами балл начисляется за полный набор правильных вариантов.</p>
+<form method="post" data-draft-url="/modules/{{.Module.ID}}/quiz/draft" data-draft-revision="{{.DraftRevision}}" data-draft-position="{{.DraftPosition}}">
+    <div class="quiz-toolbar" data-quiz-toolbar hidden>
+        <strong data-quiz-counter tabindex="-1"></strong>
+        <div class="quiz-view-options" role="group" aria-label="Показ вопросов">
+            <button type="button" data-quiz-view="single" aria-pressed="true">По одному</button>
+            <button type="button" data-quiz-view="all" aria-pressed="false">Все вопросы</button>
+        </div>
+        <details class="quiz-nav" data-quiz-nav>
+            <summary class="btn btn-outline-secondary">К вопросам</summary>
+            <div class="quiz-nav-panel">
+                <p class="small text-body-secondary" data-quiz-answered></p>
+                <div class="quiz-number-list">
+                    {{range $index, $question := .Questions}}
+                        <button class="btn btn-outline-secondary btn-sm" type="button" data-question-index="{{$index}}">{{inc $index}}</button>
+                    {{end}}
+                </div>
+            </div>
+        </details>
+    </div>
+    <p class="small text-body-secondary" role="status" data-draft-status>{{if .DraftSelection}}Черновик восстановлен.{{end}}</p>
+    {{template "csrf" .}}
+    <input type="hidden" name="variant" value="{{.VariantToken}}">
+    {{range .Questions}}
+        {{$question := .}}
+        {{$multiple := .Multiple}}
+        <fieldset class="border rounded bg-white p-3 mb-3" tabindex="-1" data-quiz-question>
+            <legend class="h5 float-none w-auto px-2 text-break">{{.Text}}</legend>
+            <p class="form-text mt-0">{{if $multiple}}Выберите все правильные варианты.{{else}}Выберите один вариант.{{end}}</p>
+            {{range .Options}}
+                <label class="quiz-choice">
+                    <input class="form-check-input" type="{{if $multiple}}checkbox{{else}}radio{{end}}" name="question_{{$question.ID}}"
+                           id="option_{{.ID}}" value="{{.ID}}" {{if index $.DraftSelection .ID}}checked{{end}} {{if not $multiple}}required{{end}}>
+                    <span class="text-break">{{.Text}}</span>
+                </label>
+            {{end}}
+        </fieldset>
+    {{end}}
+    <section class="card card-body mb-3" data-quiz-review hidden>
+        <h2 class="h5">Проверка перед отправкой</h2>
+        <p data-quiz-review-text></p>
+        <button class="btn btn-outline-secondary align-self-start" type="button" data-quiz-missing>К первому вопросу без ответа</button>
+    </section>
+    <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-outline-secondary" type="button" data-quiz-previous hidden>Назад</button>
+        <button class="btn btn-primary" type="button" data-quiz-next hidden>Далее</button>
+        <button class="btn btn-primary" type="submit" data-quiz-submit>Отправить ответы</button>
+    </div>
+</form>
+</div>
+<script src="/static/quiz_draft.js" defer></script>
+{{end}}
